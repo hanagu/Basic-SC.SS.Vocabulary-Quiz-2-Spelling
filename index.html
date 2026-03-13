@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling & Meaning Quiz Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Noto+Sans+KR:wght@500;700&family=Noto+Sans+JP:wght@500;700&family=Noto+Sans+SC:wght@500;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', 'Noto Sans KR', sans-serif;
+            background-color: #f0f7ff;
+            color: #1e293b;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 750px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            padding: 40px 30px;
+            text-align: center;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        /* Review Mode Styling */
+        .review-mode-active {
+            border: 4px solid #f59e0b;
+            background-color: #fffbeb;
+        }
+
+        .review-banner {
+            display: none;
+            background: #f59e0b;
+            color: white;
+            font-weight: 800;
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin: 0 auto 20px auto;
+            width: max-content;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: bounceIn 0.5s;
+        }
+
+        .mistake-tracker {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+            transition: all 0.3s;
+        }
+        .dot.filled {
+            background-color: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Audio Button */
+        .audio-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 28px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 15px auto;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .audio-btn:hover { transform: scale(1.1); background-color: #2563eb; }
+        .audio-btn:active { transform: scale(0.95); }
+
+        .ipa-text {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.5rem;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        /* Translation Badges */
+        .translations {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .trans-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 16px;
+            border-radius: 14px;
+            border: 1px solid;
+            min-width: 100px;
+        }
+        .badge-kr { background: #eef2ff; color: #4f46e5; border-color: #c7d2fe; flex-direction: row; font-size: 1.1rem; font-weight: 700; }
+        .badge-zh { background: #fef2f2; color: #dc2626; border-color: #fecaca; font-family: 'Noto Sans SC', sans-serif; }
+        .badge-jp { background: #ecfdf5; color: #059669; border-color: #a7f3d0; font-family: 'Noto Sans JP', sans-serif; }
+        .trans-badge .pronunciation { font-size: 0.75rem; margin-bottom: 2px; font-weight: 600; opacity: 0.85; letter-spacing: 0.5px; }
+        .trans-badge .word { font-size: 1.1rem; font-weight: 700; }
+
+        /* Sentence Box */
+        .sentence-box {
+            background-color: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .blank-space {
+            display: inline-block;
+            min-width: 80px;
+            border-bottom: 3px solid #3b82f6;
+            color: #3b82f6;
+            padding: 0 10px;
+            text-align: center;
+            margin: 0 5px;
+        }
+
+        /* Slots & Letters */
+        .slots-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 30px;
+            min-height: 60px;
+        }
+        .slot {
+            width: 45px;
+            height: 55px;
+            border: 3px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #0f172a;
+            background: #ffffff;
+            cursor: pointer;
+            text-transform: lowercase; /* 조건 1: 모두 소문자 */
+            transition: all 0.2s;
+        }
+        .slot.filled { border-color: #3b82f6; background: #eff6ff; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.1); }
+        .slot.fixed-space { border: none; background: transparent; width: 20px; cursor: default; } /* 띄어쓰기 처리 */
+
+        .letters-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 16px;
+        }
+        .letter-btn {
+            width: 50px;
+            height: 60px;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #cbd5e1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-transform: lowercase; /* 조건 1: 모두 소문자 */
+            transition: all 0.1s;
+        }
+        .letter-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #cbd5e1; }
+        .letter-btn.hidden { visibility: hidden; opacity: 0; }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; border-color: #ef4444 !important; background: #fef2f2 !important; color: #ef4444 !important;}
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .correct-pop { animation: pop 0.4s ease-out; border-color: #22c55e !important; background: #f0fdf4 !important; color: #16a34a !important;}
+        @keyframes bounceIn { 0% { transform: scale(0.8); opacity: 0;} 50% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1;} }
+
+        /* Modal Overlay for Loop Alerts */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .modal-content {
+            background: white; padding: 40px; border-radius: 24px; text-align: center; max-width: 400px;
+            animation: bounceIn 0.4s;
+        }
+        .modal-content h2 { font-size: 2rem; color: #f59e0b; margin-bottom: 10px; font-weight: 800;}
+        .modal-content p { font-size: 1.2rem; color: #475569; margin-bottom: 25px; }
+
+        .primary-btn {
+            background-color: #3b82f6; color: white; font-size: 1.2rem; font-weight: 700;
+            padding: 15px 30px; border-radius: 12px; border: none; cursor: pointer;
+            box-shadow: 0 4px 0 #2563eb; transition: all 0.1s;
+        }
+        .primary-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #2563eb; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header Stats -->
+    <div class="w-full max-w-3xl px-4 flex justify-between items-center text-slate-500 font-bold mb-2">
+        <div id="score-display">score: 0</div>
+        <div id="progress-text">1 / 64</div>
+    </div>
+    
+    <div class="w-full max-w-3xl px-4">
+        <div class="w-full h-2.5 bg-slate-200 rounded-full mb-2 overflow-hidden">
+            <div class="h-full bg-green-500 w-0 transition-all duration-300" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div class="game-container" id="game-container">
+        
+        <!-- 5-Mistake Tracker -->
+        <div class="text-sm font-bold text-slate-400 mb-2" id="tracker-text">mistakes to review (5 triggers loop)</div>
+        <div class="mistake-tracker" id="mistake-tracker">
+            <div class="dot" id="dot-1"></div><div class="dot" id="dot-2"></div>
+            <div class="dot" id="dot-3"></div><div class="dot" id="dot-4"></div><div class="dot" id="dot-5"></div>
+        </div>
+
+        <div class="review-banner" id="review-banner">★ review mode ★</div>
+
+        <button class="audio-btn" onclick="playAudio()" title="Listen to the word">🔊</button>
+        <div class="ipa-text" id="ipa-display">/ˈelɪmənt/</div>
+
+        <!-- Translations -->
+        <div class="translations">
+            <div class="trans-badge badge-kr" id="trans-kr">요소</div>
+            <div class="trans-badge badge-zh" id="trans-zh">
+                <span class="pronunciation">yuán sù</span><span class="word">元素</span>
+            </div>
+            <div class="trans-badge badge-jp" id="trans-jp">
+                <span class="pronunciation">ようそ</span><span class="word">要素</span>
+            </div>
+        </div>
+
+        <!-- Sentence Box -->
+        <div class="sentence-box" id="sentence-display">
+            water is an essential <span class="blank-space">???</span> for life.
+        </div>
+
+        <!-- Slots -->
+        <div class="slots-container" id="slots-container"></div>
+        <!-- Letters -->
+        <div class="letters-container" id="letters-container"></div>
+    </div>
+
+    <!-- Alert Modal for Review Loop -->
+    <div class="modal-overlay" id="review-modal">
+        <div class="modal-content">
+            <h2 id="modal-title">review time!</h2>
+            <p id="modal-desc">you have 5 words to practice again.</p>
+            <button class="primary-btn" onclick="closeModalAndLoad()">let's go</button>
+        </div>
+    </div>
+
+    <!-- Final Result Screen -->
+    <div class="game-container hidden flex-col items-center justify-center py-20" id="result-screen">
+        <h1 class="text-5xl font-extrabold text-blue-600 mb-4">quiz complete! 🎉</h1>
+        <p class="text-2xl text-slate-600 mb-8 font-bold">final score: <span id="final-score" class="text-green-500">0</span></p>
+        <button class="primary-btn" onclick="startQuiz()">play again</button>
+    </div>
+
+    <script>
+        // Data Library (All english lowercase)
+        const rawVocabData = [
+            { w: "element", p: "/ˈelɪmənt/", zh:{w:"元素", p:"yuán sù"}, jp:{w:"要素", p:"ようそ"}, kr:"요소", ex:"water is an essential ___ for life." },
+            { w: "factor", p: "/ˈfæktər/", zh:{w:"因素", p:"yīn sù"}, jp:{w:"要因", p:"よういん"}, kr:"요인", ex:"cost was a major ___ in their decision." },
+            { w: "relationship", p: "/rɪˈleɪʃnʃɪp/", zh:{w:"关系", p:"guān xì"}, jp:{w:"関係", p:"かんけい"}, kr:"관계", ex:"they have a good working ___." },
+            { w: "increase", p: "/ɪnˈkriːs/", zh:{w:"增加", p:"zēng jiā"}, jp:{w:"増加する", p:"ぞうか"}, kr:"증가하다", ex:"we need to ___ our sales this year." },
+            { w: "decrease", p: "/dɪˈkriːs/", zh:{w:"减少", p:"jiǎn shǎo"}, jp:{w:"減少する", p:"げんしょう"}, kr:"감소하다", ex:"the number of students will ___ next year." },
+            { w: "similar", p: "/ˈsɪmələr/", zh:{w:"相似的", p:"xiāng sì"}, jp:{w:"似ている", p:"にている"}, kr:"비슷한", ex:"the two brothers look very ___." },
+            { w: "different", p: "/ˈdɪfrənt/", zh:{w:"不同的", p:"bù tóng"}, jp:{w:"異なる", p:"ことなる"}, kr:"다른", ex:"my opinion is ___ from yours." },
+            { w: "communication", p: "/kəˌmjuːnɪˈkeɪʃn/", zh:{w:"交流", p:"jiāo liú"}, jp:{w:"コミュニケーション", p:"こみゅにけーしょん"}, kr:"의사소통", ex:"good ___ is key to teamwork." },
+            { w: "representation", p: "/ˌreprɪzenˈteɪʃn/", zh:{w:"代表", p:"dài biǎo"}, jp:{w:"表現", p:"ひょうげん"}, kr:"표현, 대표", ex:"this painting is a ___ of peace." },
+            { w: "chart", p: "/tʃɑːrt/", zh:{w:"图表", p:"tú biǎo"}, jp:{w:"図表", p:"ずひょう"}, kr:"도표", ex:"please look at the ___ on page 5." },
+            { w: "graph", p: "/ɡræf/", zh:{w:"图表", p:"tú biǎo"}, jp:{w:"グラフ", p:"ぐらふ"}, kr:"그래프", ex:"the ___ shows a rise in temperature." },
+            { w: "diagram", p: "/ˈdaɪəɡræm/", zh:{w:"图解", p:"tú jiě"}, jp:{w:"図解", p:"ずかい"}, kr:"도해, 다이어그램", ex:"he drew a ___ to explain the machine." },
+            { w: "model", p: "/ˈmɑːdl/", zh:{w:"模型", p:"mó xíng"}, jp:{w:"模型", p:"もけい"}, kr:"모형", ex:"she built a ___ of the solar system." },
+            { w: "demonstrate", p: "/ˈdemənstreɪt/", zh:{w:"证明", p:"zhèng míng"}, jp:{w:"示す", p:"しめす"}, kr:"입증하다, 보여주다", ex:"the teacher will ___ how to use the tool." },
+            { w: "describe", p: "/dɪˈskraɪb/", zh:{w:"描述", p:"miáo shù"}, jp:{w:"描写する", p:"びょうしゃする"}, kr:"묘사하다", ex:"can you ___ the man you saw?" },
+            { w: "summarize", p: "/ˈsʌməraɪz/", zh:{w:"总结", p:"zǒng jié"}, jp:{w:"要約する", p:"ようやくする"}, kr:"요약하다", ex:"please ___ the story in one sentence." },
+            { w: "infer", p: "/ɪnˈfɜːr/", zh:{w:"推断", p:"tuī duàn"}, jp:{w:"推論する", p:"すいろんする"}, kr:"추론하다", ex:"we can ___ his feelings from his face." },
+            { w: "characteristic", p: "/ˌkærəktəˈrɪstɪk/", zh:{w:"特征", p:"tè zhēng"}, jp:{w:"特徴", p:"とくちょう"}, kr:"특징", ex:"stripes are a ___ of zebras." },
+            { w: "feature", p: "/ˈfiːtʃər/", zh:{w:"特征", p:"tè zhēng"}, jp:{w:"特徴", p:"とくちょう"}, kr:"특징", ex:"the new phone has a cool camera ___." },
+            { w: "property", p: "/ˈprɑːpərti/", zh:{w:"性质", p:"xìng zhì"}, jp:{w:"性質", p:"せいしつ"}, kr:"성질, 속성", ex:"hardness is a ___ of diamonds." },
+            { w: "function", p: "/ˈfʌŋkʃn/", zh:{w:"功能", p:"gōng néng"}, jp:{w:"機能", p:"きのう"}, kr:"기능", ex:"what is the main ___ of the heart?" },
+            { w: "variety", p: "/vəˈraɪəti/", zh:{w:"多样性", p:"duō yàng xìng"}, jp:{w:"多様性", p:"たようせい"}, kr:"다양성", ex:"the store sells a wide ___ of toys." },
+            { w: "analyze", p: "/ˈænəlaɪz/", zh:{w:"分析", p:"fēn xī"}, jp:{w:"分析する", p:"ぶんせきする"}, kr:"분석하다", ex:"we need to ___ the test results." },
+            { w: "examine", p: "/ɪɡˈzæmɪn/", zh:{w:"检查", p:"jiǎn chá"}, jp:{w:"調査する", p:"ちょうさする"}, kr:"조사하다", ex:"the doctor will ___ your eyes." },
+            { w: "evaluate", p: "/ɪˈvæljueɪt/", zh:{w:"评估", p:"píng gū"}, jp:{w:"評価する", p:"ひょうかする"}, kr:"평가하다", ex:"the teacher will ___ your project." },
+            { w: "represent", p: "/ˌreprɪˈzent/", zh:{w:"代表", p:"dài biǎo"}, jp:{w:"表す", p:"あらわす"}, kr:"나타내다, 대표하다", ex:"the red circle can ___ the sun." },
+            { w: "organize", p: "/ˈɔːrɡənaɪz/", zh:{w:"组织", p:"zǔ zhī"}, jp:{w:"整理する", p:"せいりする"}, kr:"정리하다", ex:"you should ___ your desk." },
+            { w: "period", p: "/ˈpɪriəd/", zh:{w:"时期", p:"shí qī"}, jp:{w:"期間", p:"きかん"}, kr:"기간", ex:"we will rest for a short ___." },
+            { w: "region", p: "/ˈriːdʒən/", zh:{w:"地区", p:"dì qū"}, jp:{w:"地域", p:"ちいき"}, kr:"지역", ex:"penguins live in a cold ___." },
+            { w: "system", p: "/ˈsɪstəm/", zh:{w:"系统", p:"xì tǒng"}, jp:{w:"システム", p:"しすてむ"}, kr:"체계", ex:"the train ___ is very fast here." },
+            { w: "quantity", p: "/ˈkwɑːntəti/", zh:{w:"数量", p:"shù liàng"}, jp:{w:"量", p:"りょう"}, kr:"양, 수량", ex:"we need a large ___ of water." },
+            { w: "quality", p: "/ˈkwɑːləti/", zh:{w:"质量", p:"zhì liàng"}, jp:{w:"質", p:"しつ"}, kr:"품질", ex:"this shirt is made of high ___ cotton." },
+            { w: "amount", p: "/əˈmaʊnt/", zh:{w:"数量", p:"shù liàng"}, jp:{w:"総額", p:"そうがく"}, kr:"총액, 양", ex:"she ate a huge ___ of food." },
+            { w: "investigate", p: "/ɪnˈvestɪɡeɪt/", zh:{w:"调查", p:"diào chá"}, jp:{w:"調査する", p:"ちょうさする"}, kr:"조사하다", ex:"the police will ___ the crime." },
+            { w: "survey", p: "/ˈsɜːrveɪ/", zh:{w:"调查", p:"diào chá"}, jp:{w:"調査", p:"ちょうさ"}, kr:"설문조사", ex:"we did a ___ to find the favorite color." },
+            { w: "research", p: "/ˈriːsɜːrtʃ/", zh:{w:"研究", p:"yán jiū"}, jp:{w:"研究", p:"けんきゅう"}, kr:"연구", ex:"he is doing ___ on space travel." },
+            { w: "record", p: "/ˈrekərd/", zh:{w:"记录", p:"jì lù"}, jp:{w:"記録する", p:"きろくする"}, kr:"기록하다", ex:"please ___ the score on the board." },
+            { w: "collect", p: "/kəˈlekt/", zh:{w:"收集", p:"shōu jí"}, jp:{w:"集める", p:"あつめる"}, kr:"수집하다", ex:"my brother likes to ___ coins." },
+            { w: "evidence", p: "/ˈevɪdəns/", zh:{w:"证据", p:"zhèng jù"}, jp:{w:"証拠", p:"しょうこ"}, kr:"증거", ex:"there is no ___ that aliens exist." },
+            { w: "data", p: "/ˈdeɪtə/", zh:{w:"数据", p:"shù jù"}, jp:{w:"データ", p:"でーた"}, kr:"데이터, 자료", ex:"the computer stores a lot of ___." },
+            { w: "result", p: "/rɪˈzʌlt/", zh:{w:"结果", p:"jié guǒ"}, jp:{w:"結果", p:"けっか"}, kr:"결과", ex:"the ___ of the game was a tie." },
+            { w: "conclusion", p: "/kənˈkluːʒn/", zh:{w:"结论", p:"jié lùn"}, jp:{w:"結論", p:"けつろん"}, kr:"결론", ex:"what ___ did you draw from the story?" },
+            { w: "reason", p: "/ˈriːzn/", zh:{w:"原因", p:"yuán yīn"}, jp:{w:"理由", p:"りゆう"}, kr:"이유", ex:"give me one ___ why you are late." },
+            { w: "source", p: "/sɔːrs/", zh:{w:"来源", p:"lái yuán"}, jp:{w:"源", p:"みなもと"}, kr:"출처, 원천", ex:"the sun is our main ___ of energy." },
+            { w: "explain", p: "/ɪkˈspleɪn/", zh:{w:"解释", p:"jiě shì"}, jp:{w:"説明する", p:"せつめいする"}, kr:"설명하다", ex:"can you ___ the rules of the game?" },
+            { w: "predict", p: "/prɪˈdɪkt/", zh:{w:"预测", p:"yù cè"}, jp:{w:"予測する", p:"よそくする"}, kr:"예측하다", ex:"it is hard to ___ the weather." },
+            { w: "refer to", p: "/rɪˈfɜːr tu/", zh:{w:"参考", p:"cān kǎo"}, jp:{w:"参照する", p:"さんしょうする"}, kr:"참조하다", ex:"please ___ the map on the wall." },
+            { w: "define", p: "/dɪˈfaɪn/", zh:{w:"定义", p:"dìng yì"}, jp:{w:"定義する", p:"ていぎする"}, kr:"정의하다", ex:"how do you ___ the word hero?" },
+            { w: "cause", p: "/kɔːz/", zh:{w:"导致", p:"dǎo zhì"}, jp:{w:"原因", p:"げんいん"}, kr:"원인, 야기하다", ex:"the heavy rain will ___ a flood." },
+            { w: "effect", p: "/ɪˈfekt/", zh:{w:"效果", p:"xiào guǒ"}, jp:{w:"効果", p:"こうか"}, kr:"영향, 효과", ex:"the medicine had a fast ___." },
+            { w: "affect", p: "/əˈfekt/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"影響を及ぼす", p:"えいきょうをおよぼす"}, kr:"영향을 미치다", ex:"the cold weather will ___ the crops." },
+            { w: "impact", p: "/ˈɪmpækt/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"衝撃", p:"しょうげき"}, kr:"강력한 영향", ex:"the book had a huge ___ on my life." },
+            { w: "influence", p: "/ˈɪnfluəns/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"影響", p:"えいきょう"}, kr:"영향력", ex:"parents have a strong ___ on kids." },
+            { w: "structure", p: "/ˈstrʌktʃər/", zh:{w:"结构", p:"jié gòu"}, jp:{w:"構造", p:"こうぞう"}, kr:"구조", ex:"the bridge has a strong steel ___." },
+            { w: "environment", p: "/ɪnˈvaɪrənmənt/", zh:{w:"环境", p:"huán jìng"}, jp:{w:"環境", p:"かんきょう"}, kr:"환경", ex:"we must protect the natural ___." },
+            { w: "observe", p: "/əbˈzɜːrv/", zh:{w:"观察", p:"guān chá"}, jp:{w:"観察する", p:"かんさつする"}, kr:"관찰하다", ex:"let's ___ how the plants grow." },
+            { w: "notice", p: "/ˈnoʊtɪs/", zh:{w:"注意", p:"zhù yì"}, jp:{w:"気付く", p:"きづく"}, kr:"알아차리다", ex:"did you ___ his new haircut?" },
+            { w: "compare", p: "/kəmˈper/", zh:{w:"比较", p:"bǐ jiào"}, jp:{w:"比較する", p:"ひかくする"}, kr:"비교하다", ex:"___ your answer with your partner's." },
+            { w: "contrast", p: "/ˈkɑːntræst/", zh:{w:"对比", p:"duì bǐ"}, jp:{w:"対照する", p:"たいしょうする"}, kr:"대조하다", ex:"black text is a sharp ___ to the white page." },
+            { w: "classify", p: "/ˈklæsɪfaɪ/", zh:{w:"分类", p:"fēn lèi"}, jp:{w:"分類する", p:"ぶんるいする"}, kr:"분류하다", ex:"we can ___ animals into groups." },
+            { w: "identify", p: "/aɪˈdentɪfaɪ/", zh:{w:"识别", p:"shí bié"}, jp:{w:"特定する", p:"とくていする"}, kr:"확인하다", ex:"can you ___ the person in the photo?" },
+            { w: "process", p: "/ˈprɑːses/", zh:{w:"过程", p:"guò chéng"}, jp:{w:"過程", p:"かてい"}, kr:"과정", ex:"baking bread is a slow ___." },
+            { w: "experiment", p: "/ɪkˈsperɪmənt/", zh:{w:"实验", p:"shí yàn"}, jp:{w:"実験", p:"じっけん"}, kr:"실험", ex:"we did an ___ in science class." },
+            { w: "conduct", p: "/kənˈdʌkt/", zh:{w:"进行", p:"jìn xíng"}, jp:{w:"実施する", p:"じっしする"}, kr:"수행하다", ex:"the scientist will ___ a test." },
+            { w: "measure", p: "/ˈmeʒər/", zh:{w:"测量", p:"cè liáng"}, jp:{w:"測る", p:"はかる"}, kr:"측정하다", ex:"use a ruler to ___ the box." }
+        ];
+
+        // 5-Mistake Loop System Variables
+        let mainQueue = [];
+        let pendingReview = [];
+        let reviewQueue = [];
+        let isReviewMode = false;
+
+        let currentWordObj = null;
+        let targetWord = "";
+        let currentInput = [];
+        let scrambledLetters = [];
+        let attemptCount = 0;
+        
+        let totalQuestionsCount = 0;
+        let progressIndex = 0;
+        let score = 0;
+
+        // Shuffle Function
+        function shuffle(array) {
+            let cur = array.length, temp, rand;
+            while (cur !== 0) {
+                rand = Math.floor(Math.random() * cur); cur -= 1;
+                temp = array[cur]; array[cur] = array[rand]; array[rand] = temp;
+            }
+            return array;
+        }
+
+        // Initialize Game
+        function startQuiz() {
+            mainQueue = shuffle([...rawVocabData]);
+            totalQuestionsCount = mainQueue.length;
+            pendingReview = [];
+            reviewQueue = [];
+            isReviewMode = false;
+            progressIndex = 0;
+            score = 0;
+            
+            document.getElementById('game-container').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('review-mode-active');
+            document.getElementById('review-banner').style.display = 'none';
+            
+            updateScoreUI();
+            updateTrackerUI();
+            loadNextLogic();
+        }
+
+        // Update Score & Progress
+        function updateScoreUI() {
+            document.getElementById('score-display').innerText = `score: ${score}`;
+            document.getElementById('progress-text').innerText = `${progressIndex} / ${totalQuestionsCount}`;
+            document.getElementById('progress-fill').style.width = `${(progressIndex / totalQuestionsCount) * 100}%`;
+        }
+
+        // Update 5-Dot Tracker
+        function updateTrackerUI() {
+            for(let i=1; i<=5; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i <= pendingReview.length) dot.classList.add('filled');
+                else dot.classList.remove('filled');
+            }
+        }
+
+        // Show Modal
+        function showModal(title, desc) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            document.getElementById('review-modal').style.display = 'flex';
+        }
+
+        function closeModalAndLoad() {
+            document.getElementById('review-modal').style.display = 'none';
+            popAndLoadWord();
+        }
+
+        // Logic to determine what word comes next
+        function loadNextLogic() {
+            // 1. Check if 5 mistakes accumulated (and we aren't already reviewing)
+            if (!isReviewMode && pendingReview.length >= 5) {
+                isReviewMode = true;
+                reviewQueue = shuffle([...pendingReview]);
+                pendingReview = []; // clear to collect new mistakes if they fail AGAIN during review
+                updateTrackerUI();
+                showModal("review time!", "you missed 5 words. let's practice them again before moving on!");
+                return;
+            }
+
+            // 2. Check if we just finished a review queue
+            if (isReviewMode && reviewQueue.length === 0) {
+                isReviewMode = false;
+                showModal("review complete!", "great job! back to new words.");
+                return;
+            }
+
+            // 3. Check if main queue is empty
+            if (!isReviewMode && mainQueue.length === 0) {
+                if (pendingReview.length > 0) {
+                    // Final sweep of any remaining mistakes
+                    isReviewMode = true;
+                    reviewQueue = shuffle([...pendingReview]);
+                    pendingReview = [];
+                    updateTrackerUI();
+                    showModal("final review!", "almost done! clear these last few words.");
+                    return;
+                } else {
+                    // Game Over
+                    endGame();
+                    return;
+                }
+            }
+
+            popAndLoadWord();
+        }
+
+        function popAndLoadWord() {
+            if (isReviewMode) {
+                currentWordObj = reviewQueue.shift();
+                document.getElementById('game-container').classList.add('review-mode-active');
+                document.getElementById('review-banner').style.display = 'block';
+            } else {
+                currentWordObj = mainQueue.shift();
+                progressIndex++;
+                updateScoreUI();
+                document.getElementById('game-container').classList.remove('review-mode-active');
+                document.getElementById('review-banner').style.display = 'none';
+            }
+
+            targetWord = currentWordObj.w.toLowerCase();
+            attemptCount = 0;
+            currentInput = new Array(targetWord.length).fill(null);
+
+            // Audio setup
+            document.getElementById('ipa-display').innerText = currentWordObj.p;
+            document.getElementById('trans-kr').innerText = currentWordObj.kr;
+            document.getElementById('trans-zh').innerHTML = `<span class="pronunciation">${currentWordObj.zh.p}</span><span class="word">${currentWordObj.zh.w}</span>`;
+            document.getElementById('trans-jp').innerHTML = `<span class="pronunciation">${currentWordObj.jp.p}</span><span class="word">${currentWordObj.jp.w}</span>`;
+            
+            // Sentence
+            const parts = currentWordObj.ex.split('___');
+            document.getElementById('sentence-display').innerHTML = `${parts[0]}<span class="blank-space">? ? ?</span>${parts[1] || ''}`;
+
+            setTimeout(playAudio, 300);
+
+            // Generate Slots (Handling spaces)
+            const slotsContainer = document.getElementById('slots-container');
+            slotsContainer.innerHTML = '';
+            for(let i=0; i<targetWord.length; i++) {
+                const char = targetWord[i];
+                if (char === ' ' || char === '-') {
+                    currentInput[i] = { char: char, id: 'fixed_'+i, fixed: true };
+                    const slot = document.createElement('div');
+                    slot.className = 'slot fixed-space';
+                    slotsContainer.appendChild(slot);
+                } else {
+                    const slot = document.createElement('div');
+                    slot.className = 'slot';
+                    slot.dataset.index = i;
+                    slot.onclick = () => returnLetter(i);
+                    slotsContainer.appendChild(slot);
+                }
+            }
+
+            // Generate Scrambled Letters (Exclude spaces/hyphens)
+            const charsToScramble = targetWord.split('').map((char, id) => ({char, id})).filter(obj => obj.char !== ' ' && obj.char !== '-');
+            scrambledLetters = shuffle(charsToScramble);
+            
+            renderLetters();
+        }
+
+        function renderLetters() {
+            const lettersContainer = document.getElementById('letters-container');
+            lettersContainer.innerHTML = '';
+            scrambledLetters.forEach(obj => {
+                const btn = document.createElement('div');
+                btn.className = 'letter-btn';
+                btn.innerText = obj.char;
+                // Hide if used
+                if (currentInput.find(input => input && input.id === obj.id)) {
+                    btn.classList.add('hidden');
+                } else {
+                    btn.onclick = () => selectLetter(obj);
+                }
+                lettersContainer.appendChild(btn);
+            });
+            renderSlots();
+        }
+
+        function renderSlots() {
+            const slots = document.getElementById('slots-container').children;
+            for(let i=0; i<slots.length; i++) {
+                if (slots[i].classList.contains('fixed-space')) continue;
+                
+                if(currentInput[i]) {
+                    slots[i].innerText = currentInput[i].char;
+                    slots[i].classList.add('filled');
+                } else {
+                    slots[i].innerText = '';
+                    slots[i].classList.remove('filled');
+                }
+            }
+        }
+
+        function selectLetter(letterObj) {
+            const emptyIndex = currentInput.findIndex(val => val === null);
+            if (emptyIndex !== -1) {
+                currentInput[emptyIndex] = letterObj;
+                renderLetters();
+                checkAnswer();
+            }
+        }
+
+        function returnLetter(slotIndex) {
+            if (currentInput[slotIndex] && !currentInput[slotIndex].fixed) {
+                currentInput[slotIndex] = null;
+                renderLetters();
+            }
+        }
+
+        function checkAnswer() {
+            if (currentInput.includes(null)) return; // wait till full
+
+            const formedWord = currentInput.map(obj => obj.char).join('');
+            const slots = document.getElementById('slots-container').children;
+
+            if (formedWord === targetWord) {
+                // Correct
+                for(let i=0; i<slots.length; i++) {
+                    if(!slots[i].classList.contains('fixed-space')) slots[i].classList.add('correct-pop');
+                }
+                const parts = currentWordObj.ex.split('___');
+                document.getElementById('sentence-display').innerHTML = `${parts[0]}<span class="blank-space" style="border-color:#22c55e; color:#22c55e; font-weight:800;">${targetWord}</span>${parts[1] || ''}`;
+                
+                score += 10;
+                updateScoreUI();
+                playAudio();
+
+                setTimeout(() => {
+                    loadNextLogic();
+                }, 1300);
+
+            } else {
+                // Incorrect
+                attemptCount++;
+                
+                // If failed twice, add to pendingReview (if not already there)
+                if (attemptCount === 2) {
+                    const alreadyPending = pendingReview.some(obj => obj.w === currentWordObj.w);
+                    if (!alreadyPending) {
+                        pendingReview.push(currentWordObj);
+                        updateTrackerUI();
+                    }
+                }
+
+                for(let i=0; i<slots.length; i++) {
+                    if(!slots[i].classList.contains('fixed-space')) slots[i].classList.add('shake');
+                }
+
+                setTimeout(() => {
+                    for(let i=0; i<slots.length; i++) {
+                        slots[i].classList.remove('shake');
+                    }
+                    // Reset inputs
+                    for(let i=0; i<currentInput.length; i++) {
+                        if (currentInput[i] && !currentInput[i].fixed) currentInput[i] = null;
+                    }
+                    renderLetters();
+                }, 500);
+            }
+        }
+
+        function endGame() {
+            document.getElementById('game-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('flex');
+            document.getElementById('final-score').innerText = score;
+        }
+
+        function playAudio() {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(targetWord);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        window.onload = startQuiz;
+
+    </script>
+</body>
+</html>
