@@ -99,12 +99,12 @@
             margin-bottom: 20px;
         }
 
-        /* Translation Badges */
+        /* Translations */
         .translations {
             display: flex;
             justify-content: center;
             gap: 15px;
-            margin-bottom: 25px;
+            margin-bottom: 15px;
             flex-wrap: wrap;
         }
         .trans-badge {
@@ -123,26 +123,50 @@
         .trans-badge .pronunciation { font-size: 0.75rem; margin-bottom: 2px; font-weight: 600; opacity: 0.85; letter-spacing: 0.5px; }
         .trans-badge .word { font-size: 1.1rem; font-weight: 700; }
 
-        /* Sentence Box */
-        .sentence-box {
+        /* English Definition & Sentence Box */
+        .def-box {
             background-color: #f8fafc;
-            border: 2px dashed #cbd5e1;
-            padding: 20px;
+            border: 2px solid #e2e8f0;
+            padding: 15px 20px;
             border-radius: 16px;
-            font-size: 1.5rem;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .def-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .def-text-content {
+            font-size: 1.2rem;
             font-weight: 700;
             color: #334155;
-            margin-bottom: 30px;
+            margin-bottom: 15px;
+        }
+        .sentence-subtext {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #64748b;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 12px;
             line-height: 1.5;
         }
         .blank-space {
             display: inline-block;
-            min-width: 80px;
-            border-bottom: 3px solid #3b82f6;
+            min-width: 50px;
+            border-bottom: 2px solid #3b82f6;
             color: #3b82f6;
-            padding: 0 10px;
+            padding: 0 6px;
             text-align: center;
-            margin: 0 5px;
+            margin: 0 4px;
         }
 
         /* Slots & Letters */
@@ -168,11 +192,11 @@
             color: #0f172a;
             background: #ffffff;
             cursor: pointer;
-            text-transform: lowercase; /* 조건 1: 모두 소문자 */
+            text-transform: lowercase;
             transition: all 0.2s;
         }
         .slot.filled { border-color: #3b82f6; background: #eff6ff; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.1); }
-        .slot.fixed-space { border: none; background: transparent; width: 20px; cursor: default; } /* 띄어쓰기 처리 */
+        .slot.fixed-space { border: none; background: transparent; width: 20px; cursor: default; }
 
         .letters-container {
             display: flex;
@@ -198,7 +222,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            text-transform: lowercase; /* 조건 1: 모두 소문자 */
+            text-transform: lowercase;
             transition: all 0.1s;
         }
         .letter-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #cbd5e1; }
@@ -243,8 +267,38 @@
 </head>
 <body>
 
+    <!-- Smart Copyright & Contact Badge (Hover to expand) -->
+    <div class="fixed top-4 right-4 z-[9999] group flex flex-col items-end font-sans">
+      <!-- Collapsed Badge -->
+      <div class="bg-orange-500 text-white font-bold text-sm sm:text-base px-4 py-2 rounded-full shadow-md cursor-help opacity-90 group-hover:opacity-100 transition-opacity flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+        © Ms. Hana
+      </div>
+      
+      <!-- Expanded Info Box -->
+      <div class="mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 text-sm text-slate-600 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform scale-95 group-hover:scale-100 origin-top-right">
+        <h3 class="font-black text-slate-800 text-base mb-2 border-b border-slate-100 pb-2">© Hana (Hyuna) Gu</h3>
+        <ul class="space-y-2 mb-4 text-xs sm:text-sm">
+          <li class="flex items-start gap-2">
+            <span class="text-green-500 font-bold">✓</span>
+            <span>Free for <b>student self-study</b> and practice.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-red-500 font-bold">✗</span>
+            <span><b>Classroom use by other educators</b> requires explicit permission.</span>
+          </li>
+        </ul>
+        <div class="pt-3 border-t border-slate-100 text-xs sm:text-sm bg-slate-50 p-3 rounded-lg">
+          <p class="font-bold text-slate-700 mb-1">Need more levels or topics?</p>
+          <p>Contact for full access & licensing:<br>
+            <a href="mailto:hanagu.teaching@gmail.com" class="text-blue-600 font-bold hover:underline break-all">hanagu.teaching@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
     <!-- Header Stats -->
-    <div class="w-full max-w-3xl px-4 flex justify-between items-center text-slate-500 font-bold mb-2">
+    <div class="w-full max-w-3xl px-4 flex justify-between items-center text-slate-500 font-bold mb-2 font-sans mt-4">
         <div id="score-display">score: 0</div>
         <div id="progress-text">1 / 64</div>
     </div>
@@ -281,9 +335,14 @@
             </div>
         </div>
 
-        <!-- Sentence Box -->
-        <div class="sentence-box" id="sentence-display">
-            water is an essential <span class="blank-space">???</span> for life.
+        <!-- English Definition & Sentence Box (Merged) -->
+        <div class="def-box">
+            <span class="def-title">English Definition</span>
+            <div id="def-text" class="def-text-content">a basic or simple part of something bigger</div>
+            
+            <div id="sentence-display" class="sentence-subtext">
+                water is an essential <span class="blank-space">???</span> for life.
+            </div>
         </div>
 
         <!-- Slots -->
@@ -302,80 +361,80 @@
     </div>
 
     <!-- Final Result Screen -->
-    <div class="game-container hidden flex-col items-center justify-center py-20" id="result-screen">
+    <div class="game-container hidden flex-col items-center justify-center py-20 font-sans" id="result-screen">
         <h1 class="text-5xl font-extrabold text-blue-600 mb-4">quiz complete! 🎉</h1>
         <p class="text-2xl text-slate-600 mb-8 font-bold">final score: <span id="final-score" class="text-green-500">0</span></p>
         <button class="primary-btn" onclick="startQuiz()">play again</button>
     </div>
 
     <script>
-        // Data Library (All english lowercase)
+        // Data Library (All english lowercase, definitions added)
         const rawVocabData = [
-            { w: "element", p: "/ˈelɪmənt/", zh:{w:"元素", p:"yuán sù"}, jp:{w:"要素", p:"ようそ"}, kr:"요소", ex:"water is an essential ___ for life." },
-            { w: "factor", p: "/ˈfæktər/", zh:{w:"因素", p:"yīn sù"}, jp:{w:"要因", p:"よういん"}, kr:"요인", ex:"cost was a major ___ in their decision." },
-            { w: "relationship", p: "/rɪˈleɪʃnʃɪp/", zh:{w:"关系", p:"guān xì"}, jp:{w:"関係", p:"かんけい"}, kr:"관계", ex:"they have a good working ___." },
-            { w: "increase", p: "/ɪnˈkriːs/", zh:{w:"增加", p:"zēng jiā"}, jp:{w:"増加する", p:"ぞうか"}, kr:"증가하다", ex:"we need to ___ our sales this year." },
-            { w: "decrease", p: "/dɪˈkriːs/", zh:{w:"减少", p:"jiǎn shǎo"}, jp:{w:"減少する", p:"げんしょう"}, kr:"감소하다", ex:"the number of students will ___ next year." },
-            { w: "similar", p: "/ˈsɪmələr/", zh:{w:"相似的", p:"xiāng sì"}, jp:{w:"似ている", p:"にている"}, kr:"비슷한", ex:"the two brothers look very ___." },
-            { w: "different", p: "/ˈdɪfrənt/", zh:{w:"不同的", p:"bù tóng"}, jp:{w:"異なる", p:"ことなる"}, kr:"다른", ex:"my opinion is ___ from yours." },
-            { w: "communication", p: "/kəˌmjuːnɪˈkeɪʃn/", zh:{w:"交流", p:"jiāo liú"}, jp:{w:"コミュニケーション", p:"こみゅにけーしょん"}, kr:"의사소통", ex:"good ___ is key to teamwork." },
-            { w: "representation", p: "/ˌreprɪzenˈteɪʃn/", zh:{w:"代表", p:"dài biǎo"}, jp:{w:"表現", p:"ひょうげん"}, kr:"표현, 대표", ex:"this painting is a ___ of peace." },
-            { w: "chart", p: "/tʃɑːrt/", zh:{w:"图表", p:"tú biǎo"}, jp:{w:"図表", p:"ずひょう"}, kr:"도표", ex:"please look at the ___ on page 5." },
-            { w: "graph", p: "/ɡræf/", zh:{w:"图表", p:"tú biǎo"}, jp:{w:"グラフ", p:"ぐらふ"}, kr:"그래프", ex:"the ___ shows a rise in temperature." },
-            { w: "diagram", p: "/ˈdaɪəɡræm/", zh:{w:"图解", p:"tú jiě"}, jp:{w:"図解", p:"ずかい"}, kr:"도해, 다이어그램", ex:"he drew a ___ to explain the machine." },
-            { w: "model", p: "/ˈmɑːdl/", zh:{w:"模型", p:"mó xíng"}, jp:{w:"模型", p:"もけい"}, kr:"모형", ex:"she built a ___ of the solar system." },
-            { w: "demonstrate", p: "/ˈdemənstreɪt/", zh:{w:"证明", p:"zhèng míng"}, jp:{w:"示す", p:"しめす"}, kr:"입증하다, 보여주다", ex:"the teacher will ___ how to use the tool." },
-            { w: "describe", p: "/dɪˈskraɪb/", zh:{w:"描述", p:"miáo shù"}, jp:{w:"描写する", p:"びょうしゃする"}, kr:"묘사하다", ex:"can you ___ the man you saw?" },
-            { w: "summarize", p: "/ˈsʌməraɪz/", zh:{w:"总结", p:"zǒng jié"}, jp:{w:"要約する", p:"ようやくする"}, kr:"요약하다", ex:"please ___ the story in one sentence." },
-            { w: "infer", p: "/ɪnˈfɜːr/", zh:{w:"推断", p:"tuī duàn"}, jp:{w:"推論する", p:"すいろんする"}, kr:"추론하다", ex:"we can ___ his feelings from his face." },
-            { w: "characteristic", p: "/ˌkærəktəˈrɪstɪk/", zh:{w:"特征", p:"tè zhēng"}, jp:{w:"特徴", p:"とくちょう"}, kr:"특징", ex:"stripes are a ___ of zebras." },
-            { w: "feature", p: "/ˈfiːtʃər/", zh:{w:"特征", p:"tè zhēng"}, jp:{w:"特徴", p:"とくちょう"}, kr:"특징", ex:"the new phone has a cool camera ___." },
-            { w: "property", p: "/ˈprɑːpərti/", zh:{w:"性质", p:"xìng zhì"}, jp:{w:"性質", p:"せいしつ"}, kr:"성질, 속성", ex:"hardness is a ___ of diamonds." },
-            { w: "function", p: "/ˈfʌŋkʃn/", zh:{w:"功能", p:"gōng néng"}, jp:{w:"機能", p:"きのう"}, kr:"기능", ex:"what is the main ___ of the heart?" },
-            { w: "variety", p: "/vəˈraɪəti/", zh:{w:"多样性", p:"duō yàng xìng"}, jp:{w:"多様性", p:"たようせい"}, kr:"다양성", ex:"the store sells a wide ___ of toys." },
-            { w: "analyze", p: "/ˈænəlaɪz/", zh:{w:"分析", p:"fēn xī"}, jp:{w:"分析する", p:"ぶんせきする"}, kr:"분석하다", ex:"we need to ___ the test results." },
-            { w: "examine", p: "/ɪɡˈzæmɪn/", zh:{w:"检查", p:"jiǎn chá"}, jp:{w:"調査する", p:"ちょうさする"}, kr:"조사하다", ex:"the doctor will ___ your eyes." },
-            { w: "evaluate", p: "/ɪˈvæljueɪt/", zh:{w:"评估", p:"píng gū"}, jp:{w:"評価する", p:"ひょうかする"}, kr:"평가하다", ex:"the teacher will ___ your project." },
-            { w: "represent", p: "/ˌreprɪˈzent/", zh:{w:"代表", p:"dài biǎo"}, jp:{w:"表す", p:"あらわす"}, kr:"나타내다, 대표하다", ex:"the red circle can ___ the sun." },
-            { w: "organize", p: "/ˈɔːrɡənaɪz/", zh:{w:"组织", p:"zǔ zhī"}, jp:{w:"整理する", p:"せいりする"}, kr:"정리하다", ex:"you should ___ your desk." },
-            { w: "period", p: "/ˈpɪriəd/", zh:{w:"时期", p:"shí qī"}, jp:{w:"期間", p:"きかん"}, kr:"기간", ex:"we will rest for a short ___." },
-            { w: "region", p: "/ˈriːdʒən/", zh:{w:"地区", p:"dì qū"}, jp:{w:"地域", p:"ちいき"}, kr:"지역", ex:"penguins live in a cold ___." },
-            { w: "system", p: "/ˈsɪstəm/", zh:{w:"系统", p:"xì tǒng"}, jp:{w:"システム", p:"しすてむ"}, kr:"체계", ex:"the train ___ is very fast here." },
-            { w: "quantity", p: "/ˈkwɑːntəti/", zh:{w:"数量", p:"shù liàng"}, jp:{w:"量", p:"りょう"}, kr:"양, 수량", ex:"we need a large ___ of water." },
-            { w: "quality", p: "/ˈkwɑːləti/", zh:{w:"质量", p:"zhì liàng"}, jp:{w:"質", p:"しつ"}, kr:"품질", ex:"this shirt is made of high ___ cotton." },
-            { w: "amount", p: "/əˈmaʊnt/", zh:{w:"数量", p:"shù liàng"}, jp:{w:"総額", p:"そうがく"}, kr:"총액, 양", ex:"she ate a huge ___ of food." },
-            { w: "investigate", p: "/ɪnˈvestɪɡeɪt/", zh:{w:"调查", p:"diào chá"}, jp:{w:"調査する", p:"ちょうさする"}, kr:"조사하다", ex:"the police will ___ the crime." },
-            { w: "survey", p: "/ˈsɜːrveɪ/", zh:{w:"调查", p:"diào chá"}, jp:{w:"調査", p:"ちょうさ"}, kr:"설문조사", ex:"we did a ___ to find the favorite color." },
-            { w: "research", p: "/ˈriːsɜːrtʃ/", zh:{w:"研究", p:"yán jiū"}, jp:{w:"研究", p:"けんきゅう"}, kr:"연구", ex:"he is doing ___ on space travel." },
-            { w: "record", p: "/ˈrekərd/", zh:{w:"记录", p:"jì lù"}, jp:{w:"記録する", p:"きろくする"}, kr:"기록하다", ex:"please ___ the score on the board." },
-            { w: "collect", p: "/kəˈlekt/", zh:{w:"收集", p:"shōu jí"}, jp:{w:"集める", p:"あつめる"}, kr:"수집하다", ex:"my brother likes to ___ coins." },
-            { w: "evidence", p: "/ˈevɪdəns/", zh:{w:"证据", p:"zhèng jù"}, jp:{w:"証拠", p:"しょうこ"}, kr:"증거", ex:"there is no ___ that aliens exist." },
-            { w: "data", p: "/ˈdeɪtə/", zh:{w:"数据", p:"shù jù"}, jp:{w:"データ", p:"でーた"}, kr:"데이터, 자료", ex:"the computer stores a lot of ___." },
-            { w: "result", p: "/rɪˈzʌlt/", zh:{w:"结果", p:"jié guǒ"}, jp:{w:"結果", p:"けっか"}, kr:"결과", ex:"the ___ of the game was a tie." },
-            { w: "conclusion", p: "/kənˈkluːʒn/", zh:{w:"结论", p:"jié lùn"}, jp:{w:"結論", p:"けつろん"}, kr:"결론", ex:"what ___ did you draw from the story?" },
-            { w: "reason", p: "/ˈriːzn/", zh:{w:"原因", p:"yuán yīn"}, jp:{w:"理由", p:"りゆう"}, kr:"이유", ex:"give me one ___ why you are late." },
-            { w: "source", p: "/sɔːrs/", zh:{w:"来源", p:"lái yuán"}, jp:{w:"源", p:"みなもと"}, kr:"출처, 원천", ex:"the sun is our main ___ of energy." },
-            { w: "explain", p: "/ɪkˈspleɪn/", zh:{w:"解释", p:"jiě shì"}, jp:{w:"説明する", p:"せつめいする"}, kr:"설명하다", ex:"can you ___ the rules of the game?" },
-            { w: "predict", p: "/prɪˈdɪkt/", zh:{w:"预测", p:"yù cè"}, jp:{w:"予測する", p:"よそくする"}, kr:"예측하다", ex:"it is hard to ___ the weather." },
-            { w: "refer to", p: "/rɪˈfɜːr tu/", zh:{w:"参考", p:"cān kǎo"}, jp:{w:"参照する", p:"さんしょうする"}, kr:"참조하다", ex:"please ___ the map on the wall." },
-            { w: "define", p: "/dɪˈfaɪn/", zh:{w:"定义", p:"dìng yì"}, jp:{w:"定義する", p:"ていぎする"}, kr:"정의하다", ex:"how do you ___ the word hero?" },
-            { w: "cause", p: "/kɔːz/", zh:{w:"导致", p:"dǎo zhì"}, jp:{w:"原因", p:"げんいん"}, kr:"원인, 야기하다", ex:"the heavy rain will ___ a flood." },
-            { w: "effect", p: "/ɪˈfekt/", zh:{w:"效果", p:"xiào guǒ"}, jp:{w:"効果", p:"こうか"}, kr:"영향, 효과", ex:"the medicine had a fast ___." },
-            { w: "affect", p: "/əˈfekt/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"影響を及ぼす", p:"えいきょうをおよぼす"}, kr:"영향을 미치다", ex:"the cold weather will ___ the crops." },
-            { w: "impact", p: "/ˈɪmpækt/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"衝撃", p:"しょうげき"}, kr:"강력한 영향", ex:"the book had a huge ___ on my life." },
-            { w: "influence", p: "/ˈɪnfluəns/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"影響", p:"えいきょう"}, kr:"영향력", ex:"parents have a strong ___ on kids." },
-            { w: "structure", p: "/ˈstrʌktʃər/", zh:{w:"结构", p:"jié gòu"}, jp:{w:"構造", p:"こうぞう"}, kr:"구조", ex:"the bridge has a strong steel ___." },
-            { w: "environment", p: "/ɪnˈvaɪrənmənt/", zh:{w:"环境", p:"huán jìng"}, jp:{w:"環境", p:"かんきょう"}, kr:"환경", ex:"we must protect the natural ___." },
-            { w: "observe", p: "/əbˈzɜːrv/", zh:{w:"观察", p:"guān chá"}, jp:{w:"観察する", p:"かんさつする"}, kr:"관찰하다", ex:"let's ___ how the plants grow." },
-            { w: "notice", p: "/ˈnoʊtɪs/", zh:{w:"注意", p:"zhù yì"}, jp:{w:"気付く", p:"きづく"}, kr:"알아차리다", ex:"did you ___ his new haircut?" },
-            { w: "compare", p: "/kəmˈper/", zh:{w:"比较", p:"bǐ jiào"}, jp:{w:"比較する", p:"ひかくする"}, kr:"비교하다", ex:"___ your answer with your partner's." },
-            { w: "contrast", p: "/ˈkɑːntræst/", zh:{w:"对比", p:"duì bǐ"}, jp:{w:"対照する", p:"たいしょうする"}, kr:"대조하다", ex:"black text is a sharp ___ to the white page." },
-            { w: "classify", p: "/ˈklæsɪfaɪ/", zh:{w:"分类", p:"fēn lèi"}, jp:{w:"分類する", p:"ぶんるいする"}, kr:"분류하다", ex:"we can ___ animals into groups." },
-            { w: "identify", p: "/aɪˈdentɪfaɪ/", zh:{w:"识别", p:"shí bié"}, jp:{w:"特定する", p:"とくていする"}, kr:"확인하다", ex:"can you ___ the person in the photo?" },
-            { w: "process", p: "/ˈprɑːses/", zh:{w:"过程", p:"guò chéng"}, jp:{w:"過程", p:"かてい"}, kr:"과정", ex:"baking bread is a slow ___." },
-            { w: "experiment", p: "/ɪkˈsperɪmənt/", zh:{w:"实验", p:"shí yàn"}, jp:{w:"実験", p:"じっけん"}, kr:"실험", ex:"we did an ___ in science class." },
-            { w: "conduct", p: "/kənˈdʌkt/", zh:{w:"进行", p:"jìn xíng"}, jp:{w:"実施する", p:"じっしする"}, kr:"수행하다", ex:"the scientist will ___ a test." },
-            { w: "measure", p: "/ˈmeʒər/", zh:{w:"测量", p:"cè liáng"}, jp:{w:"測る", p:"はかる"}, kr:"측정하다", ex:"use a ruler to ___ the box." }
+            { w: "element", p: "/ˈelɪmənt/", zh:{w:"元素", p:"yuán sù"}, jp:{w:"要素", p:"ようそ"}, kr:"요소", ex:"water is an essential ___ for life.", def:"a basic or simple part of something bigger" },
+            { w: "factor", p: "/ˈfæktər/", zh:{w:"因素", p:"yīn sù"}, jp:{w:"要因", p:"よういん"}, kr:"요인", ex:"cost was a major ___ in their decision.", def:"one of the things that causes a result" },
+            { w: "relationship", p: "/rɪˈleɪʃnʃɪp/", zh:{w:"关系", p:"guān xì"}, jp:{w:"関係", p:"かんけい"}, kr:"관계", ex:"they have a good working ___.", def:"how two or more things are connected to each other" },
+            { w: "increase", p: "/ɪnˈkriːs/", zh:{w:"增加", p:"zēng jiā"}, jp:{w:"増加する", p:"ぞうか"}, kr:"증가하다", ex:"we need to ___ our sales this year.", def:"to make or become larger in size or number" },
+            { w: "decrease", p: "/dɪˈkriːs/", zh:{w:"减少", p:"jiǎn shǎo"}, jp:{w:"減少する", p:"げんしょう"}, kr:"감소하다", ex:"the number of students will ___ next year.", def:"to make or become smaller in size or number" },
+            { w: "similar", p: "/ˈsɪmələr/", zh:{w:"相似的", p:"xiāng sì"}, jp:{w:"似ている", p:"にている"}, kr:"비슷한", ex:"the two brothers look very ___.", def:"looking or being almost the same, but not exact" },
+            { w: "different", p: "/ˈdɪfrənt/", zh:{w:"不同的", p:"bù tóng"}, jp:{w:"異なる", p:"ことなる"}, kr:"다른", ex:"my opinion is ___ from yours.", def:"not the same as another thing" },
+            { w: "communication", p: "/kəˌmjuːnɪˈkeɪʃn/", zh:{w:"交流", p:"jiāo liú"}, jp:{w:"コミュニケーション", p:"こみゅにけーしょん"}, kr:"의사소통", ex:"good ___ is key to teamwork.", def:"sharing ideas, feelings, or information with others" },
+            { w: "representation", p: "/ˌreprɪzenˈteɪʃn/", zh:{w:"代表", p:"dài biǎo"}, jp:{w:"表現", p:"ひょうげん"}, kr:"표현, 대표", ex:"this painting is a ___ of peace.", def:"a sign, picture, or model that shows something else" },
+            { w: "chart", p: "/tʃɑːrt/", zh:{w:"图表", p:"tú biǎo"}, jp:{w:"図表", p:"ずひょう"}, kr:"도표", ex:"please look at the ___ on page 5.", def:"a drawing that shows information with shapes or symbols" },
+            { w: "graph", p: "/ɡræf/", zh:{w:"图表", p:"tú biǎo"}, jp:{w:"グラフ", p:"ぐらふ"}, kr:"그래프", ex:"the ___ shows a rise in temperature.", def:"a drawing that uses lines or bars to show numbers" },
+            { w: "diagram", p: "/ˈdaɪəɡræm/", zh:{w:"图解", p:"tú jiě"}, jp:{w:"図解", p:"ずかい"}, kr:"도해, 다이어그램", ex:"he drew a ___ to explain the machine.", def:"a simple drawing that explains how something works" },
+            { w: "model", p: "/ˈmɑːdl/", zh:{w:"模型", p:"mó xíng"}, jp:{w:"模型", p:"もけい"}, kr:"모형", ex:"she built a ___ of the solar system.", def:"a small copy or version of an object" },
+            { w: "demonstrate", p: "/ˈdemənstreɪt/", zh:{w:"证明", p:"zhèng míng"}, jp:{w:"示す", p:"しめす"}, kr:"입증하다, 보여주다", ex:"the teacher will ___ how to use the tool.", def:"to show or explain how something works by doing it" },
+            { w: "describe", p: "/dɪˈskraɪb/", zh:{w:"描述", p:"miáo shù"}, jp:{w:"描写する", p:"びょうしゃする"}, kr:"묘사하다", ex:"can you ___ the man you saw?", def:"to tell or write about what something is like" },
+            { w: "summarize", p: "/ˈsʌməraɪz/", zh:{w:"总结", p:"zǒng jié"}, jp:{w:"要約する", p:"ようやくする"}, kr:"요약하다", ex:"please ___ the story in one sentence.", def:"to tell only the most important parts of a story" },
+            { w: "infer", p: "/ɪnˈfɜːr/", zh:{w:"推断", p:"tuī duàn"}, jp:{w:"推論する", p:"すいろんする"}, kr:"추론하다", ex:"we can ___ his feelings from his face.", def:"to make a guess using the facts you know" },
+            { w: "characteristic", p: "/ˌkærəktəˈrɪstɪk/", zh:{w:"特征", p:"tè zhēng"}, jp:{w:"特徴", p:"とくちょう"}, kr:"특징", ex:"stripes are a ___ of zebras.", def:"a special feature that belongs to only one thing" },
+            { w: "feature", p: "/ˈfiːtʃər/", zh:{w:"特征", p:"tè zhēng"}, jp:{w:"特徴", p:"とくちょう"}, kr:"특징", ex:"the new phone has a cool camera ___.", def:"an important or interesting part of something" },
+            { w: "property", p: "/ˈprɑːpərti/", zh:{w:"性质", p:"xìng zhì"}, jp:{w:"性質", p:"せいしつ"}, kr:"성질, 속성", ex:"hardness is a ___ of diamonds.", def:"a natural quality of something, like being hard or soft" },
+            { w: "function", p: "/ˈfʌŋkʃn/", zh:{w:"功能", p:"gōng néng"}, jp:{w:"機能", p:"きのう"}, kr:"기능", ex:"what is the main ___ of the heart?", def:"the natural purpose or job of something" },
+            { w: "variety", p: "/vəˈraɪəti/", zh:{w:"多样性", p:"duō yàng xìng"}, jp:{w:"多様性", p:"たようせい"}, kr:"다양성", ex:"the store sells a wide ___ of toys.", def:"many different types of something" },
+            { w: "analyze", p: "/ˈænəlaɪz/", zh:{w:"分析", p:"fēn xī"}, jp:{w:"分析する", p:"ぶんせきする"}, kr:"분석하다", ex:"we need to ___ the test results.", def:"to study something very carefully to understand it" },
+            { w: "examine", p: "/ɪɡˈzæmɪn/", zh:{w:"检查", p:"jiǎn chá"}, jp:{w:"調査する", p:"ちょうさする"}, kr:"조사하다", ex:"the doctor will ___ your eyes.", def:"to look at something very closely to check it" },
+            { w: "evaluate", p: "/ɪˈvæljueɪt/", zh:{w:"评估", p:"píng gū"}, jp:{w:"評価する", p:"ひょうかする"}, kr:"평가하다", ex:"the teacher will ___ your project.", def:"to judge how good or useful something is" },
+            { w: "represent", p: "/ˌreprɪˈzent/", zh:{w:"代表", p:"dài biǎo"}, jp:{w:"表す", p:"あらわす"}, kr:"나타내다, 대표하다", ex:"the red circle can ___ the sun.", def:"to stand for or be a sign of something" },
+            { w: "organize", p: "/ˈɔːrɡənaɪz/", zh:{w:"组织", p:"zǔ zhī"}, jp:{w:"整理する", p:"せいりする"}, kr:"정리하다", ex:"you should ___ your desk.", def:"to put things into a neat and clear order" },
+            { w: "period", p: "/ˈpɪriəd/", zh:{w:"时期", p:"shí qī"}, jp:{w:"期間", p:"きかん"}, kr:"기간", ex:"we will rest for a short ___.", def:"a specific length of time in history or life" },
+            { w: "region", p: "/ˈriːdʒən/", zh:{w:"地区", p:"dì qū"}, jp:{w:"地域", p:"ちいき"}, kr:"지역", ex:"penguins live in a cold ___.", def:"a large area or part of a country or the world" },
+            { w: "system", p: "/ˈsɪstəm/", zh:{w:"系统", p:"xì tǒng"}, jp:{w:"システム", p:"しすてむ"}, kr:"체계", ex:"the train ___ is very fast here.", def:"a set of parts working together to do a job" },
+            { w: "quantity", p: "/ˈkwɑːntəti/", zh:{w:"数量", p:"shù liàng"}, jp:{w:"量", p:"りょう"}, kr:"양, 수량", ex:"we need a large ___ of water.", def:"an amount of something that you can measure or count" },
+            { w: "quality", p: "/ˈkwɑːləti/", zh:{w:"质量", p:"zhì liàng"}, jp:{w:"質", p:"しつ"}, kr:"품질", ex:"this shirt is made of high ___ cotton.", def:"how good or well-made something is" },
+            { w: "amount", p: "/əˈmaʊnt/", zh:{w:"数量", p:"shù liàng"}, jp:{w:"総額", p:"そうがく"}, kr:"총액, 양", ex:"she ate a huge ___ of food.", def:"how much of something there is" },
+            { w: "investigate", p: "/ɪnˈvestɪɡeɪt/", zh:{w:"调查", p:"diào chá"}, jp:{w:"調査する", p:"ちょうさする"}, kr:"조사하다", ex:"the police will ___ the crime.", def:"to look closely at something to find the truth" },
+            { w: "survey", p: "/ˈsɜːrveɪ/", zh:{w:"调查", p:"diào chá"}, jp:{w:"調査", p:"ちょうさ"}, kr:"설문조사", ex:"we did a ___ to find the favorite color.", def:"to ask many people questions to find information" },
+            { w: "research", p: "/ˈriːsɜːrtʃ/", zh:{w:"研究", p:"yán jiū"}, jp:{w:"研究", p:"けんきゅう"}, kr:"연구", ex:"he is doing ___ on space travel.", def:"careful study of a subject to find facts" },
+            { w: "record", p: "/ˈrekərd/", zh:{w:"记录", p:"jì lù"}, jp:{w:"記録する", p:"きろくする"}, kr:"기록하다", ex:"please ___ the score on the board.", def:"to write down or save information for later" },
+            { w: "collect", p: "/kəˈlekt/", zh:{w:"收集", p:"shōu jí"}, jp:{w:"集める", p:"あつめる"}, kr:"수집하다", ex:"my brother likes to ___ coins.", def:"to bring together things from different places" },
+            { w: "evidence", p: "/ˈevɪdəns/", zh:{w:"证据", p:"zhèng jù"}, jp:{w:"証拠", p:"しょうこ"}, kr:"증거", ex:"there is no ___ that aliens exist.", def:"facts or signs that show something is true" },
+            { w: "data", p: "/ˈdeɪtə/", zh:{w:"数据", p:"shù jù"}, jp:{w:"データ", p:"でーた"}, kr:"데이터, 자료", ex:"the computer stores a lot of ___.", def:"facts, numbers, or information used to learn" },
+            { w: "result", p: "/rɪˈzʌlt/", zh:{w:"结果", p:"jié guǒ"}, jp:{w:"結果", p:"けっか"}, kr:"결과", ex:"the ___ of the game was a tie.", def:"something that happens because of an action" },
+            { w: "conclusion", p: "/kənˈkluːʒn/", zh:{w:"结论", p:"jié lùn"}, jp:{w:"結論", p:"けつろん"}, kr:"결론", ex:"what ___ did you draw from the story?", def:"an opinion or decision you make after learning facts" },
+            { w: "reason", p: "/ˈriːzn/", zh:{w:"原因", p:"yuán yīn"}, jp:{w:"理由", p:"りゆう"}, kr:"이유", ex:"give me one ___ why you are late.", def:"why something happens or why you do something" },
+            { w: "source", p: "/sɔːrs/", zh:{w:"来源", p:"lái yuán"}, jp:{w:"源", p:"みなもと"}, kr:"출처, 원천", ex:"the sun is our main ___ of energy.", def:"where something comes from or starts" },
+            { w: "explain", p: "/ɪkˈspleɪn/", zh:{w:"解释", p:"jiě shì"}, jp:{w:"説明する", p:"せつめいする"}, kr:"설명하다", ex:"can you ___ the rules of the game?", def:"to make something clear or easy to understand" },
+            { w: "predict", p: "/prɪˈdɪkt/", zh:{w:"预测", p:"yù cè"}, jp:{w:"予測する", p:"よそくする"}, kr:"예측하다", ex:"it is hard to ___ the weather.", def:"to guess what will happen in the future" },
+            { w: "refer to", p: "/rɪˈfɜːr tu/", zh:{w:"参考", p:"cān kǎo"}, jp:{w:"参照する", p:"さんしょうする"}, kr:"참조하다", ex:"please ___ the map on the wall.", def:"to look at something for help or information" },
+            { w: "define", p: "/dɪˈfaɪn/", zh:{w:"定义", p:"dìng yì"}, jp:{w:"定義する", p:"ていぎする"}, kr:"정의하다", ex:"how do you ___ the word hero?", def:"to explain the exact meaning of a word" },
+            { w: "cause", p: "/kɔːz/", zh:{w:"导致", p:"dǎo zhì"}, jp:{w:"原因", p:"げんいん"}, kr:"원인, 야기하다", ex:"the heavy rain will ___ a flood.", def:"someone or something that makes something happen" },
+            { w: "effect", p: "/ɪˈfekt/", zh:{w:"效果", p:"xiào guǒ"}, jp:{w:"効果", p:"こうか"}, kr:"영향, 효과", ex:"the medicine had a fast ___.", def:"a change that happens because of a cause" },
+            { w: "affect", p: "/əˈfekt/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"影響を及ぼす", p:"えいきょうをおよぼす"}, kr:"영향을 미치다", ex:"the cold weather will ___ the crops.", def:"to make a change or have an effect on something" },
+            { w: "impact", p: "/ˈɪmpækt/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"衝撃", p:"しょうげき"}, kr:"강력한 영향", ex:"the book had a huge ___ on my life.", def:"a strong, powerful effect or influence" },
+            { w: "influence", p: "/ˈɪnfluəns/", zh:{w:"影响", p:"yǐng xiǎng"}, jp:{w:"影響", p:"えいきょう"}, kr:"영향력", ex:"parents have a strong ___ on kids.", def:"the power to change how someone thinks or acts" },
+            { w: "structure", p: "/ˈstrʌktʃər/", zh:{w:"结构", p:"jié gòu"}, jp:{w:"構造", p:"こうぞう"}, kr:"구조", ex:"the bridge has a strong steel ___.", def:"how the parts of something are put together" },
+            { w: "environment", p: "/ɪnˈvaɪrənmənt/", zh:{w:"环境", p:"huán jìng"}, jp:{w:"環境", p:"かんきょう"}, kr:"환경", ex:"we must protect the natural ___.", def:"the air, water, land, and natural world around us" },
+            { w: "observe", p: "/əbˈzɜːrv/", zh:{w:"观察", p:"guān chá"}, jp:{w:"観察する", p:"かんさつする"}, kr:"관찰하다", ex:"let's ___ how the plants grow.", def:"to watch something carefully to learn about it" },
+            { w: "notice", p: "/ˈnoʊtɪs/", zh:{w:"注意", p:"zhù yì"}, jp:{w:"気付く", p:"きづく"}, kr:"알아차리다", ex:"did you ___ his new haircut?", def:"to see or become aware of something" },
+            { w: "compare", p: "/kəmˈper/", zh:{w:"比较", p:"bǐ jiào"}, jp:{w:"比較する", p:"ひかくする"}, kr:"비교하다", ex:"___ your answer with your partner's.", def:"to look at two things to see how they are alike" },
+            { w: "contrast", p: "/ˈkɑːntræst/", zh:{w:"对比", p:"duì bǐ"}, jp:{w:"対照する", p:"たいしょうする"}, kr:"대조하다", ex:"black text is a sharp ___ to the white page.", def:"to look at two things to see how they are different" },
+            { w: "classify", p: "/ˈklæsɪfaɪ/", zh:{w:"分类", p:"fēn lèi"}, jp:{w:"分類する", p:"ぶんるいする"}, kr:"분류하다", ex:"we can ___ animals into groups.", def:"to group things together by their types" },
+            { w: "identify", p: "/aɪˈdentɪfaɪ/", zh:{w:"识别", p:"shí bié"}, jp:{w:"特定する", p:"とくていする"}, kr:"확인하다", ex:"can you ___ the person in the photo?", def:"to find out or show who or what something is" },
+            { w: "process", p: "/ˈprɑːses/", zh:{w:"过程", p:"guò chéng"}, jp:{w:"過程", p:"かてい"}, kr:"과정", ex:"baking bread is a slow ___.", def:"a series of steps that happen to get a result" },
+            { w: "experiment", p: "/ɪkˈsperɪmənt/", zh:{w:"实验", p:"shí yàn"}, jp:{w:"実験", p:"じっけん"}, kr:"실험", ex:"we did an ___ in science class.", def:"a science test to find out how something works" },
+            { w: "conduct", p: "/kənˈdʌkt/", zh:{w:"进行", p:"jìn xíng"}, jp:{w:"実施する", p:"じっしする"}, kr:"수행하다", ex:"the scientist will ___ a test.", def:"to organize and do a specific activity" },
+            { w: "measure", p: "/ˈmeʒər/", zh:{w:"测量", p:"cè liáng"}, jp:{w:"測る", p:"はかる"}, kr:"측정하다", ex:"use a ruler to ___ the box.", def:"to find the size, weight, or amount of something" }
         ];
 
         // 5-Mistake Loop System Variables
@@ -402,6 +461,20 @@
                 temp = array[cur]; array[cur] = array[rand]; array[rand] = temp;
             }
             return array;
+        }
+
+        // Play Audio
+        function playAudio() {
+            if ('speechSynthesis' in window) {
+                // Clean the word for better TTS
+                const cleanWord = currentWordObj.w.split('/')[0].replace(/\([^)]*\)/g, '').trim();
+                const utterance = new SpeechSynthesisUtterance(cleanWord);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; 
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("TTS is not supported in this browser.");
+            }
         }
 
         // Initialize Game
@@ -510,9 +583,14 @@
 
             // Audio setup
             document.getElementById('ipa-display').innerText = currentWordObj.p;
+            
+            // Translations
             document.getElementById('trans-kr').innerText = currentWordObj.kr;
             document.getElementById('trans-zh').innerHTML = `<span class="pronunciation">${currentWordObj.zh.p}</span><span class="word">${currentWordObj.zh.w}</span>`;
             document.getElementById('trans-jp').innerHTML = `<span class="pronunciation">${currentWordObj.jp.p}</span><span class="word">${currentWordObj.jp.w}</span>`;
+            
+            // English Definition (NEW)
+            document.getElementById('def-text').innerText = currentWordObj.def;
             
             // Sentence
             const parts = currentWordObj.ex.split('___');
@@ -607,7 +685,8 @@
                     if(!slots[i].classList.contains('fixed-space')) slots[i].classList.add('correct-pop');
                 }
                 const parts = currentWordObj.ex.split('___');
-                document.getElementById('sentence-display').innerHTML = `${parts[0]}<span class="blank-space" style="border-color:#22c55e; color:#22c55e; font-weight:800;">${targetWord}</span>${parts[1] || ''}`;
+                // Updated highlight for smaller blank space
+                document.getElementById('sentence-display').innerHTML = `${parts[0]}<span class="blank-space" style="border-color:#22c55e; color:#22c55e;">${targetWord}</span>${parts[1] || ''}`;
                 
                 score += 10;
                 updateScoreUI();
@@ -631,19 +710,19 @@
                 }
 
                 for(let i=0; i<slots.length; i++) {
-                    if(!slots[i].classList.contains('fixed-space')) slots[i].classList.add('shake');
+                    if(!slots[i].classList.contains('fixed-space')) {
+                        slots[i].classList.add('shake');
+                        setTimeout(() => slots[i].classList.remove('shake'), 400);
+                    }
                 }
 
+                // Auto return all letters after short delay
                 setTimeout(() => {
-                    for(let i=0; i<slots.length; i++) {
-                        slots[i].classList.remove('shake');
-                    }
-                    // Reset inputs
                     for(let i=0; i<currentInput.length; i++) {
                         if (currentInput[i] && !currentInput[i].fixed) currentInput[i] = null;
                     }
                     renderLetters();
-                }, 500);
+                }, 600);
             }
         }
 
@@ -654,21 +733,9 @@
             document.getElementById('final-score').innerText = score;
         }
 
-        function playAudio() {
-            if ('speechSynthesis' in window) {
-                const utterance = new SpeechSynthesisUtterance(targetWord);
-                utterance.lang = 'en-US';
-                utterance.rate = 0.85;
-                window.speechSynthesis.speak(utterance);
-            }
-        }
-
-        window.onload = startQuiz;
-
+        // Start game on load
+        startQuiz();
     </script>
-      <!-- Watermark: Ms. Hana's ELL Class -->
-  <div class="fixed top-4 right-4 text-orange-400/60 font-bold text-xl sm:text-2xl tracking-widest pointer-events-none select-none z-[9999]">
-    Ms. Hana's ELL Class
-  </div>
+
 </body>
 </html>
